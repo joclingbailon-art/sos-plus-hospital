@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS PLUS - Sistema de Gestión Hospitalaria</title>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 900: '#0B1C30', 800: '#1e293b', 600: '#e11d48', 500: '#f43f5e', 50: '#F8FAFC' },
+                        msp: { pink: '#fbcfe8', purple: '#ddd6fe', blue: '#bfdbfe', green: '#bbf7d0', orange: '#fed7aa' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .form-table input { width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-size: 10px; padding: 2px; outline: none; }
+        .form-table input:focus { background: #eff6ff; }
+        .form-table td, .form-table th { border: 1px solid #94a3b8; }
+        
+        .grid-row-normal td { border-bottom: 1px solid #e2e8f0; height: 12px; cursor: pointer; padding: 0;}
+        .grid-row-major td { border-bottom: 1px solid #94a3b8; height: 12px; cursor: pointer; padding: 0;}
+        .grid-row-dashed td { border-bottom: 2px dashed #475569; height: 12px; cursor: pointer; padding: 0;}
+        .grid-cell:hover { background-color: #e0f2fe; }
+    </style>
+</head>
+<body class="bg-brand-50 text-slate-800 antialiased overflow-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const Card = ({ children, className = '' }) => (
+            <div className={`bg-white rounded-xl shadow-sm border border-slate-200 p-6 ${className}`}>{children}</div>
+        );
+
+        const InputGroup = ({ label, type = "text", placeholder, value, onChange, className="" }) => (
+            <div className={className}>
+                {label && <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">{label}</label>}
+                <input type={type} placeholder={placeholder} value={value} onChange={onChange} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all" />
+            </div>
+        );
+
+        const SelectGroup = ({ label, options, value, onChange }) => (
+            <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">{label}</label>
+                <select value={value} onChange={onChange} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all bg-white">
+                    {options.map((opt, i) => (
+                        <option key={i} value={opt.value !== undefined ? opt.value : opt}>{opt.label || opt}</option>
+                    ))}
+                </select>
+            </div>
+        );
+
+        const TextareaGroup = ({ label, placeholder, rows = 3, value, onChange, readOnly = false }) => (
+            <div>
+                {label && <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">{label}</label>}
+                <textarea rows={rows} placeholder={placeholder} value={value} onChange={onChange} readOnly={readOnly} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all"></textarea>
+            </div>
+        );
+
+        // --- PANTALLA LOGIN ---
+        const LoginScreen = ({ onLogin }) => {
+            const [imgError, setImgError] = useState(false);
+            
+            return (
+                <div className="flex h-screen w-full bg-slate-50 relative">
+                    <div className="w-1/2 bg-[#003399] relative flex flex-col justify-center px-16 text-white overflow-hidden">
+                        <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center"></div>
+                        <div className="relative z-10 flex flex-col items-start">
+                            
+                            {!imgError ? (
+                                <img src="logo.png.png.png" alt="SOS PLUS Logo" onError={() => setImgError(true)} className="w-40 h-40 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] mb-6 border-4 border-white/20 object-cover bg-white" />
+                            ) : (
+                                <div className="w-40 h-40 bg-gradient-to-br from-brand-500 to-blue-400 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] mb-6 border-4 border-white/20 flex items-center justify-center">
+                                    <i className="fa-solid fa-house-medical-pulse text-6xl text-white"></i>
+                                </div>
+                            )}
+                            
+                            <h1 className="text-6xl font-black mb-2 leading-tight tracking-tight">SOS PLUS</h1>
+                            <p className="text-xl text-blue-200 font-medium mb-4">Sistema Inteligente de Gestión Hospitalaria</p>
+                            
+                            <div className="mt-6 inline-block bg-white/10 border border-white/30 px-4 py-2 rounded-lg backdrop-blur-sm">
+                                <p className="text-xs text-white font-bold uppercase tracking-widest"><i className="fa-regular fa-circle-check text-green-400 mr-2"></i>Prototipo Académico Integral</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="w-1/2 flex items-center justify-center relative flex-col">
+                        <div className="w-full max-w-md p-8">
+                            <div className="text-center mb-10">
+                                <h2 className="text-3xl font-bold text-slate-800 mb-2">Bienvenido</h2>
+                                <p className="text-slate-500">Inicie sesión para acceder al panel clínico</p>
+                            </div>
+                            <div className="space-y-5">
+                                <InputGroup label="Usuario / Correo Electrónico" placeholder="ejemplo@hospital.com" />
+                                <InputGroup label="Contraseña" type="password" placeholder="••••••••" />
+                                <div className="pt-4">
+                                    <button onClick={onLogin} className="w-full bg-[#e11d48] text-white py-3.5 rounded-xl font-bold text-sm hover:bg-red-700 transition-all shadow-lg shadow-red-600/30 transform hover:-translate-y-0.5">
+                                        INGRESAR AL SISTEMA <i className="fa-solid fa-arrow-right ml-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="absolute bottom-8 px-12 text-center text-xs font-bold text-slate-400 max-w-lg">
+                            Este prototipo es académico. No reemplaza el juicio clínico del personal de salud y no debe utilizarse para atención real de pacientes.
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 1. FORMULARIO 008 ---
+        const RegistroView = ({ paciente, setPaciente }) => {
+            const handleChange = (field, value) => setPaciente(prev => ({ ...prev, [field]: value }));
+            return (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-slate-800">Formulario 008 - Admisión de Enfermería</h2>
+                    <Card>
+                        <h3 className="font-bold text-blue-800 mb-4 border-b pb-2"><i className="fa-solid fa-user-injured mr-2"></i>Punto 1: Datos del Paciente</h3>
+                        <div className="grid grid-cols-4 gap-5">
+                            <InputGroup label="Nombres" value={paciente.nombres} onChange={(e) => handleChange('nombres', e.target.value)} />
+                            <InputGroup label="Apellidos" value={paciente.apellidos} onChange={(e) => handleChange('apellidos', e.target.value)} />
+                            <InputGroup label="DNI" value={paciente.dni} onChange={(e) => handleChange('dni', e.target.value)} />
+                            <InputGroup label="Edad" value={paciente.edad} onChange={(e) => handleChange('edad', e.target.value)} />
+                            <SelectGroup label="Sexo" options={['Seleccione...', 'M', 'F']} value={paciente.sexo} onChange={(e) => handleChange('sexo', e.target.value)} />
+                            <InputGroup label="Teléfono" value={paciente.telefono} onChange={(e) => handleChange('telefono', e.target.value)} />
+                            <div className="col-span-2"><InputGroup label="Dirección" value={paciente.direccion} onChange={(e) => handleChange('direccion', e.target.value)} /></div>
+                        </div>
+                    </Card>
+                    <Card>
+                        <h3 className="font-bold text-blue-800 mb-4 border-b pb-2"><i className="fa-solid fa-truck-medical mr-2"></i>Punto 2: Datos de Ingreso</h3>
+                        <div className="grid grid-cols-4 gap-5 mb-4">
+                            <InputGroup label="Fecha y Hora" type="datetime-local" />
+                            <InputGroup label="Procedencia" placeholder="Ej. Domicilio" />
+                            <SelectGroup label="Transporte" options={['Ambulancia', 'Particular', 'A pie']} />
+                            <SelectGroup label="Acompañado" options={['Sí', 'No']} />
+                        </div>
+                        <TextareaGroup label="Motivo de Consulta (CIE-10)" rows="2" value={paciente.motivo} onChange={(e) => handleChange('motivo', e.target.value)} />
+                    </Card>
+                    <Card>
+                        <h3 className="font-bold text-blue-800 mb-4 border-b pb-2"><i className="fa-solid fa-heart-pulse mr-2"></i>Punto 3: Signos Vitales</h3>
+                        <div className="grid grid-cols-6 gap-4 mb-4">
+                            <InputGroup label="FC" value={paciente.fc} onChange={(e) => handleChange('fc', e.target.value)} />
+                            <InputGroup label="FR" value={paciente.fr} onChange={(e) => handleChange('fr', e.target.value)} />
+                            <InputGroup label="Temp" value={paciente.temp} onChange={(e) => handleChange('temp', e.target.value)} />
+                            <InputGroup label="PA" value={paciente.pa} onChange={(e) => handleChange('pa', e.target.value)} />
+                            <InputGroup label="SatO2" value={paciente.sato2} onChange={(e) => handleChange('sato2', e.target.value)} />
+                            <InputGroup label="Dolor" value={paciente.dolor} onChange={(e) => handleChange('dolor', e.target.value)} />
+                        </div>
+                        <div className="mt-6 flex justify-end"><button className="bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-emerald-700 shadow-md transition"><i className="fa-solid fa-save mr-2"></i> Guardar Formulario</button></div>
+                    </Card>
+                </div>
+            );
+        };
+
+        // --- 2. TRIAGE ---
+        const TriageView = ({ paciente, triageCat, setTriageCat }) => {
+            const nombreCompleto = paciente.nombres || paciente.apellidos ? `${paciente.nombres} ${paciente.apellidos}` : 'Paciente sin registrar';
+            const botonesTriage = [{ cat: 'I', desc: 'REANIMACIÓN', color: 'bg-red-600', text: 'text-white' }, { cat: 'II', desc: 'EMERGENCIA', color: 'bg-orange-500', text: 'text-white' }, { cat: 'III', desc: 'URGENTE', color: 'bg-yellow-400', text: 'text-slate-800' }, { cat: 'IV', desc: 'POCO URGENTE', color: 'bg-emerald-500', text: 'text-white' }, { cat: 'V', desc: 'NO URGENTE', color: 'bg-blue-600', text: 'text-white' }];
+            return (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-slate-800">Categorización de Triage</h2>
+                    <div className="bg-white border-l-4 border-blue-600 shadow-sm p-4 flex items-center gap-4"><div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 text-xl"><i className="fa-solid fa-user"></i></div><div><h3 className="font-bold text-lg">{nombreCompleto}</h3><p className="text-sm text-slate-500">DNI: {paciente.dni || '--'} | Edad: {paciente.edad || '--'}</p></div></div>
+                    <div className="grid grid-cols-3 gap-6">
+                        <div className="col-span-2 space-y-6">
+                            <Card><h3 className="font-bold text-slate-800 mb-4 border-b pb-2">Constantes Registradas</h3><div className="grid grid-cols-4 gap-4 mb-4"><div className="border border-slate-200 bg-slate-50 p-3 rounded-lg text-center"><p className="text-xs font-bold text-slate-500">PA</p><p className="text-xl font-bold text-blue-600">{paciente.pa || '--'}</p></div><div className="border border-slate-200 bg-slate-50 p-3 rounded-lg text-center"><p className="text-xs font-bold text-slate-500">FC</p><p className="text-xl font-bold text-blue-600">{paciente.fc || '--'}</p></div><div className="border border-slate-200 bg-slate-50 p-3 rounded-lg text-center"><p className="text-xs font-bold text-slate-500">SatO2</p><p className="text-xl font-bold text-blue-600">{paciente.sato2 ? `${paciente.sato2}%` : '--'}</p></div><div className="border border-slate-200 bg-slate-50 p-3 rounded-lg text-center"><p className="text-xs font-bold text-slate-500">Dolor</p><p className="text-xl font-bold text-orange-600">{paciente.dolor || '--'}</p></div></div><TextareaGroup label="Motivo de Emergencia" value={paciente.motivo} readOnly={true} rows="2" /></Card>
+                            <Card><label className="block font-bold mb-4">Criterios de apoyar triaje</label><div className="grid grid-cols-2 gap-4 text-sm"><div className="flex items-center gap-2"><i className="fa-solid fa-circle-check text-blue-600"></i> Edad y factores de riesgo</div><div className="flex items-center gap-2"><i className="fa-solid fa-circle-check text-blue-600"></i> Constantes vitales</div><div className="flex items-center gap-2"><i className="fa-solid fa-circle-check text-blue-600"></i> Signos y síntomas</div><div className="flex items-center gap-2"><i className="fa-solid fa-circle-check text-blue-600"></i> Mecanismo / contexto</div></div></Card>
+                        </div>
+                        <div className="col-span-1"><Card className="h-full border-t-4 border-t-blue-600"><h3 className="font-bold text-center mb-4">Seleccione Nivel</h3><div className="space-y-3">{botonesTriage.map(btn => (<button key={btn.cat} onClick={() => setTriageCat(btn.cat)} className={`w-full p-4 rounded-xl flex items-center justify-between transition-all ${triageCat === btn.cat ? `${btn.color} ${btn.text} scale-105 shadow-lg` : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}><span className="font-black text-2xl w-10 text-left">{btn.cat}</span><span className="font-bold text-lg">{btn.desc}</span></button>))}</div><button className="w-full bg-[#003399] text-white font-bold py-3 rounded mt-6 shadow-md hover:bg-blue-800 transition">Confirmar categoría</button></Card></div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 3. HOSPITALIZACIÓN (ESCALAS INTERACTIVAS Y FUNCIONALES) ---
+        const HospitalizacionView = ({ paciente, triageCat }) => {
+            const [activeTab, setActiveTab] = useState("Escalas"); 
+            const tabs = ["Evoluciones", "Medicamentos", "Kardex (Form 015)", "Laboratorios", "Signos Vitales (Form 020)", "Escalas"];
+            const nombreCompleto = paciente.nombres || paciente.apellidos ? `${paciente.nombres} ${paciente.apellidos}` : 'Paciente sin registrar';
+
+            // Estados gráfico SV
+            const [plotMode, setPlotMode] = useState('pulse');
+            const [pulseData, setPulseData] = useState({});
+            const [tempData, setTempData] = useState({});
+
+            const handleCellClick = (r, c) => {
+                if (plotMode === 'pulse') setPulseData(prev => ({ ...prev, [c]: r }));
+                else setTempData(prev => ({ ...prev, [c]: r }));
+            };
+
+            const gridRows = useMemo(() => {
+                const rows = [];
+                for (let p = 140; p >= 40; p -= 2) {
+                    let t = '';
+                    if (p >= 50 && p <= 120 && p % 10 === 0) t = 35 + ((p - 50) / 10);
+                    rows.push({ p, t, isMajor: p % 10 === 0, isDashed: p === 70 });
+                }
+                return rows;
+            }, []);
+
+            const generatePoints = (data) => Object.entries(data).sort(([c1], [c2]) => Number(c1) - Number(c2)).map(([c, r]) => `${Number(c) * 40 + 20},${Number(r) * 12 + 6}`).join(' ');
+            const pulsePointsStr = generatePoints(pulseData);
+            const tempPointsStr = generatePoints(tempData);
+
+            // ============================================
+            // ESTADOS PARA ESCALAS DINÁMICAS
+            // ============================================
+            
+            // 1. Escala EVA
+            const [evaScore, setEvaScore] = useState("4");
+            const evaNumber = parseInt(evaScore) || 0;
+            
+            // 2. Escala MacDermot
+            const [macdermotInput, setMacdermotInput] = useState('');
+            const [macdermotGuardado, setMacdermotGuardado] = useState(false);
+            const registrarMacDermot = () => {
+                if(macdermotInput) {
+                    setMacdermotGuardado(true);
+                    setTimeout(() => setMacdermotGuardado(false), 2500);
+                }
+            };
+
+            // 3. Escala de Morse
+            const [morseCaidas, setMorseCaidas] = useState(0);
+            const [morseDiag, setMorseDiag] = useState(0);
+            const [morseAyuda, setMorseAyuda] = useState(0);
+            const [morseVia, setMorseVia] = useState(0);
+            const [morseMarcha, setMorseMarcha] = useState(0);
+            const [morseConciencia, setMorseConciencia] = useState(0);
+
+            const totalMorse = parseInt(morseCaidas) + parseInt(morseDiag) + parseInt(morseAyuda) + parseInt(morseVia) + parseInt(morseMarcha) + parseInt(morseConciencia);
+            
+            let morseNivel = "BAJO";
+            let morseColor = "bg-emerald-100 text-emerald-800";
+            if (totalMorse >= 45) {
+                morseNivel = "ALTO";
+                morseColor = "bg-red-100 text-red-800";
+            } else if (totalMorse >= 25) {
+                morseNivel = "MEDIO";
+                morseColor = "bg-yellow-100 text-yellow-800";
+            }
+
+            // 4. Escala de Braden Interactiva Completa
+            const [bradenSensorial, setBradenSensorial] = useState(0);
+            const [bradenHumedad, setBradenHumedad] = useState(0);
+            const [bradenActividad, setBradenActividad] = useState(0);
+            const [bradenMovilidad, setBradenMovilidad] = useState(0);
+            const [bradenNutricion, setBradenNutricion] = useState(0);
+            const [bradenFriccion, setBradenFriccion] = useState(0);
+
+            const totalBraden = parseInt(bradenSensorial) + parseInt(bradenHumedad) + parseInt(bradenActividad) + parseInt(bradenMovilidad) + parseInt(bradenNutricion) + parseInt(bradenFriccion);
+            
+            let bradenNivel = "PENDIENTE";
+            let bradenColor = "bg-slate-100 text-slate-500";
+            if (totalBraden > 0) {
+                if (totalBraden <= 9) { bradenNivel = "RIESGO MUY ALTO"; bradenColor = "bg-red-100 text-red-800"; }
+                else if (totalBraden <= 12) { bradenNivel = "RIESGO ALTO"; bradenColor = "bg-orange-100 text-orange-800"; }
+                else if (totalBraden <= 14) { bradenNivel = "RIESGO MODERADO"; bradenColor = "bg-yellow-100 text-yellow-800"; }
+                else if (totalBraden <= 18) { bradenNivel = "RIESGO BAJO"; bradenColor = "bg-blue-100 text-blue-800"; }
+                else { bradenNivel = "SIN RIESGO"; bradenColor = "bg-emerald-100 text-emerald-800"; }
+            }
+
+            return (
+                <div className="space-y-6">
+                    <div className="bg-white border-l-4 border-blue-600 rounded-r-xl shadow-sm p-4 flex items-center gap-4">
+                        <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 text-xl"><i className="fa-solid fa-bed-pulse"></i></div>
+                        <div>
+                            <h3 className="font-bold text-lg text-slate-800">{nombreCompleto}</h3>
+                            <p className="text-sm text-slate-500">HC: {paciente.dni || '--'} | Triage: {triageCat || 'No asignado'} | Sexo: {paciente.sexo || '-'}</p>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-2 border-b border-slate-300 pb-2 overflow-x-auto">
+                        {tabs.map((t) => (
+                            <button key={t} onClick={() => setActiveTab(t)} className={`px-4 py-2 rounded-t-lg text-sm font-bold transition-all whitespace-nowrap ${activeTab === t ? 'bg-[#003399] text-white shadow-md' : 'bg-white text-slate-500 hover:bg-slate-100 border border-b-0 border-slate-200'}`}>{t}</button>
+                        ))}
+                    </div>
+
+                    {/* Evoluciones, Medicamentos, Laboratorios */}
+                    {activeTab === "Evoluciones" && (<Card><h3 className="font-bold text-lg text-blue-900 mb-4 border-b pb-2"><i className="fa-solid fa-pen-to-square mr-2"></i>Notas de Evolución</h3><TextareaGroup placeholder="Redacte aquí la evolución de enfermería..." rows="4"/><div className="mt-4 flex justify-end mb-8"><button className="bg-blue-600 text-white px-6 py-2 rounded font-bold shadow-md hover:bg-blue-800 transition">Guardar Nota</button></div></Card>)}
+                    {activeTab === "Medicamentos" && (<Card><div className="flex justify-between items-center border-b pb-2 mb-4"><h3 className="font-bold text-lg text-blue-900"><i className="fa-solid fa-pills mr-2"></i>Farmacia</h3><input type="text" placeholder="Buscar medicamento..." className="px-3 py-1.5 border rounded text-sm outline-none focus:ring-2 focus:ring-blue-600" /></div><table className="w-full text-left text-sm text-slate-600"><thead className="bg-slate-100 text-slate-700 text-xs uppercase font-bold"><tr><th className="px-4 py-3">Medicamento</th><th className="px-4 py-3">Dosis</th><th className="px-4 py-3">Vía</th><th className="px-4 py-3">Stock</th></tr></thead><tbody className="divide-y divide-slate-200"><tr className="hover:bg-slate-50"><td className="px-4 py-3 font-bold text-slate-800">Paracetamol</td><td className="px-4 py-3">1g/100ml</td><td className="px-4 py-3">IV</td><td className="px-4 py-3"><span className="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-bold">Alto</span></td></tr><tr className="hover:bg-slate-50"><td className="px-4 py-3 font-bold text-slate-800">Ketorolaco</td><td className="px-4 py-3">30mg/1ml</td><td className="px-4 py-3">IV/IM</td><td className="px-4 py-3"><span className="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-bold">Medio</span></td></tr></tbody></table></Card>)}
+                    {activeTab === "Laboratorios" && (<Card><h3 className="font-bold text-lg text-blue-900 mb-4 border-b pb-2"><i className="fa-solid fa-flask mr-2"></i>Resultados de Laboratorio</h3><div className="bg-slate-50 border border-slate-300 rounded-lg p-6 max-w-3xl mx-auto shadow-sm"><h4 className="font-black text-xl text-center text-slate-800 uppercase border-b-2 border-slate-300 pb-2 mb-4">Hemograma Completo</h4><table className="w-full text-sm"><thead className="border-b border-slate-300"><tr className="text-left"><th className="pb-2">Parámetro</th><th className="pb-2">Resultado</th><th className="pb-2 text-slate-400">Referencia</th></tr></thead><tbody className="divide-y divide-slate-100"><tr><td className="py-2 font-medium">Leucocitos</td><td className="py-2 font-bold text-red-600">12,500 /uL <i className="fa-solid fa-arrow-up text-xs"></i></td><td className="py-2 text-slate-500">4.5k - 11k</td></tr><tr><td className="py-2 font-medium">Hemoglobina</td><td className="py-2 font-bold text-slate-800">13.5 g/dL</td><td className="py-2 text-slate-500">12.0 - 16.0</td></tr></tbody></table></div></Card>)}
+                    
+                    {/* Kardex (Form 015) */}
+                    {activeTab === "Kardex (Form 015)" && (
+                        <Card className="p-0 overflow-hidden">
+                            <div className="overflow-x-auto p-4">
+                                <div className="min-w-[800px] border border-slate-400 bg-white form-table">
+                                    <div className="grid grid-cols-5 border-b border-slate-400 text-[10px] font-bold bg-msp-green">
+                                        <div className="p-1 border-r border-slate-400">ESTABLECIMIENTO<br/><input type="text" defaultValue="HOSPITAL SAN GABRIEL" /></div>
+                                        <div className="p-1 border-r border-slate-400">NOMBRE<br/><input type="text" value={paciente.nombres || ''} readOnly /></div>
+                                        <div className="p-1 border-r border-slate-400">APELLIDO<br/><input type="text" value={paciente.apellidos || ''} readOnly /></div>
+                                        <div className="p-1 border-r border-slate-400 text-center">SEXO<br/>{paciente.sexo || '-'}</div>
+                                        <div className="p-1 text-center bg-slate-200">HISTORIA CLINICA<br/><span className="text-sm">{paciente.dni || '---'}</span></div>
+                                    </div>
+                                    <div className="bg-msp-pink text-pink-900 font-bold p-1 text-[11px] border-b border-slate-400 flex justify-between">
+                                        <span>1 MEDICAMENTOS</span><span className="text-[9px] font-normal">IN = INICIALES DEL RESPONSABLE / RUN = SUMILLA</span>
+                                    </div>
+                                    <table className="w-full border-collapse">
+                                        <thead>
+                                            <tr className="bg-msp-green text-[9px]">
+                                                <th rowSpan="2" className="w-1/3 p-1">PRESENTACION, VIA, DOSIS UNITARIA,<br/>FRECUENCIA</th>
+                                                <th colSpan="3" className="p-1">DIA Y MES <input type="text" className="w-16 border-b border-slate-400 mx-1"/></th>
+                                                <th colSpan="3" className="p-1">DIA Y MES <input type="text" className="w-16 border-b border-slate-400 mx-1"/></th>
+                                                <th colSpan="3" className="p-1">DIA Y MES <input type="text" className="w-16 border-b border-slate-400 mx-1"/></th>
+                                            </tr>
+                                            <tr className="bg-msp-green text-[9px]">
+                                                <th className="w-8">HORA</th><th className="w-8">IN</th><th className="w-8">RUN</th>
+                                                <th className="w-8">HORA</th><th className="w-8">IN</th><th className="w-8">RUN</th>
+                                                <th className="w-8">HORA</th><th className="w-8">IN</th><th className="w-8">RUN</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {[1,2,3,4,5,6].map(row => (
+                                                <tr key={row} className="h-8">
+                                                    <td className="relative"><span className="absolute left-1 top-1 text-[9px] font-bold text-slate-400">{row}</span><textarea className="w-full h-full border-none resize-none text-[10px] p-1 pl-4 outline-none" placeholder={row===1?"Ej: Paracetamol 1g IV c/8h":""}></textarea></td>
+                                                    <td><input type="text"/></td><td><input type="text"/></td><td><input type="checkbox" className="w-4 h-4 mx-auto block"/></td>
+                                                    <td><input type="text"/></td><td><input type="text"/></td><td><input type="checkbox" className="w-4 h-4 mx-auto block"/></td>
+                                                    <td><input type="text"/></td><td><input type="text"/></td><td><input type="checkbox" className="w-4 h-4 mx-auto block"/></td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </Card>
+                    )}
+
+                    {/* Signos Vitales + Balance Hídrico (Form 020) */}
+                    {activeTab === "Signos Vitales (Form 020)" && (
+                        <Card className="p-0 overflow-hidden">
+                            <div className="p-4 bg-slate-100 flex flex-col items-center">
+                                <div className="flex gap-4 mb-4">
+                                    <button onClick={() => setPlotMode('pulse')} className={`px-4 py-2 rounded-full text-xs font-bold transition-all border-2 ${plotMode === 'pulse' ? 'bg-red-50 border-red-500 text-red-700 shadow-md' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-50'}`}><span className="w-3 h-3 inline-block bg-red-600 rounded-full mr-2 align-middle"></span> Trazar Pulso (Rojo)</button>
+                                    <button onClick={() => setPlotMode('temp')} className={`px-4 py-2 rounded-full text-xs font-bold transition-all border-2 ${plotMode === 'temp' ? 'bg-blue-50 border-blue-500 text-blue-700 shadow-md' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-50'}`}><span className="w-3 h-3 inline-block bg-blue-600 rounded-full mr-2 align-middle"></span> Trazar Temp. (Azul)</button>
+                                </div>
+                                <div className="relative mx-auto border border-slate-400 bg-white form-table shadow-sm" style={{ width: '624px' }}>
+                                    <div className="grid grid-cols-4 border-b border-slate-400 text-[10px] font-bold bg-msp-green">
+                                        <div className="p-1 border-r border-slate-400">ESTABLECIMIENTO<br/><input type="text" defaultValue="HOSPITAL SAN GABRIEL"/></div>
+                                        <div className="p-1 border-r border-slate-400 col-span-2">NOMBRE Y APELLIDO<br/><input type="text" value={nombreCompleto} readOnly/></div>
+                                        <div className="p-1 text-center bg-slate-200">HISTORIA CLINICA<br/><span className="text-sm">{paciente.dni || '---'}</span></div>
+                                    </div>
+                                    <table className="w-full border-collapse text-center" style={{ tableLayout: 'fixed', width: '624px' }}>
+                                        <colgroup><col style={{ width: '64px' }} />{[...Array(14)].map((_, i) => <col key={i} style={{ width: '40px' }} />)}</colgroup>
+                                        <thead>
+                                            <tr className="bg-msp-green text-[9px] border-b border-slate-400">
+                                                <th className="border-r border-slate-400">FECHA</th>
+                                                <th colSpan="2" className="border-r border-slate-400"><input type="text" placeholder="Día 1"/></th>
+                                                <th colSpan="2" className="border-r border-slate-400"><input type="text" placeholder="Día 2"/></th>
+                                                <th colSpan="2" className="border-r border-slate-400"><input type="text" placeholder="Día 3"/></th>
+                                                <th colSpan="2" className="border-r border-slate-400"><input type="text" placeholder="Día 4"/></th>
+                                                <th colSpan="2" className="border-r border-slate-400"><input type="text" placeholder="Día 5"/></th>
+                                                <th colSpan="2" className="border-r border-slate-400"><input type="text" placeholder="Día 6"/></th>
+                                                <th colSpan="2"><input type="text" placeholder="Día 7"/></th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                    <div className="bg-msp-purple text-purple-900 font-bold p-1 text-[11px] border-b border-slate-400 flex justify-between">
+                                        <span>1 SIGNOS VITALES</span><span className="text-[9px] font-normal uppercase">HAZ CLIC PARA GRAFICAR ROJO Y AZUL</span>
+                                    </div>
+                                    <div className="relative" style={{ width: '624px' }}>
+                                        <table className="border-collapse bg-white" style={{ tableLayout: 'fixed', width: '624px' }}>
+                                            <colgroup><col style={{ width: '32px' }} /><col style={{ width: '32px' }} />{[...Array(14)].map((_, i) => <col key={i} style={{ width: '40px' }} />)}</colgroup>
+                                            <thead>
+                                                <tr className="bg-msp-green text-[9px] h-[40px]">
+                                                    <th className="border border-slate-400 p-0 align-bottom pb-1"><span className="text-red-600 font-bold text-[8px] rotate-90 inline-block mb-1">PULSO</span><br/><span className="text-red-600 text-[10px]">O</span></th>
+                                                    <th className="border border-slate-400 p-0 align-bottom pb-1"><span className="text-blue-700 font-bold text-[8px] rotate-90 inline-block mb-1">TEMP</span><br/><span className="text-blue-700 text-[10px]">▲</span></th>
+                                                    {[...Array(7)].map((_,i) => (<React.Fragment key={i}><th className="border border-slate-400 font-bold">AM</th><th className="border border-slate-400 font-bold">PM</th></React.Fragment>))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {gridRows.map((row, r) => (
+                                                    <tr key={r} style={{ height: '12px' }} className={row.isDashed ? 'grid-row-dashed' : row.isMajor ? 'grid-row-major' : 'grid-row-normal'}>
+                                                        <td className="text-[10px] font-bold text-red-600 text-right pr-1 border-r border-slate-300">{row.isMajor ? row.p : ''}</td>
+                                                        <td className="text-[10px] font-bold text-blue-700 text-right pr-1 border-r-2 border-slate-500 bg-slate-50">{row.t}</td>
+                                                        {[...Array(14)].map((_, c) => <td key={c} onClick={() => handleCellClick(r, c)} className="border-r border-slate-300 grid-cell"></td>)}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        <svg style={{ position: 'absolute', top: '40px', left: '64px', width: '560px', height: '612px', pointerEvents: 'none', zIndex: 10 }}>
+                                            {pulsePointsStr && <polyline points={pulsePointsStr} stroke="red" strokeWidth="2" fill="none" />}
+                                            {tempPointsStr && <polyline points={tempPointsStr} stroke="blue" strokeWidth="2" strokeDasharray="4 2" fill="none" />}
+                                            {Object.entries(pulseData).map(([c, r]) => <circle key={`p-${c}`} cx={Number(c)*40+20} cy={Number(r)*12+6} r="4" fill="red" />)}
+                                            {Object.entries(tempData).map(([c, r]) => <polygon key={`t-${c}`} points={`${Number(c)*40+20},${Number(r)*12+2} ${Number(c)*40+24},${Number(r)*12+10} ${Number(c)*40+16},${Number(r)*12+10}`} fill="blue" />)}
+                                        </svg>
+                                    </div>
+                                    <table className="w-full border-collapse text-[9px] text-center mt-0 border-t-2 border-slate-400" style={{ tableLayout: 'fixed', width: '624px' }}>
+                                        <colgroup><col style={{ width: '64px' }} />{[...Array(14)].map((_, i) => <col key={i} style={{ width: '40px' }} />)}</colgroup>
+                                        <tbody>
+                                            <tr><td className="text-left pl-1 font-bold bg-msp-green text-blue-900 border border-slate-400" style={{lineHeight:'1.1'}}>F. RESP.</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-bold bg-msp-green text-blue-900 border border-slate-400" style={{lineHeight:'1.1'}}>P. SISTÓLICA</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-bold bg-msp-green text-blue-900 border border-slate-400" style={{lineHeight:'1.1'}}>P. DIASTÓLICA</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                        </tbody>
+                                    </table>
+
+                                    {/* === NUEVA SECCIÓN DE BALANCE HÍDRICO === */}
+                                    <div className="bg-msp-orange text-orange-900 font-bold p-1 text-[11px] border-b border-t-2 border-slate-400 mt-2 flex justify-between">
+                                        <span>2 BALANCE HÍDRICO (cc)</span>
+                                    </div>
+                                    <table className="w-full border-collapse text-[9px] text-center" style={{ tableLayout: 'fixed', width: '624px' }}>
+                                        <colgroup><col style={{ width: '64px' }} />{[...Array(14)].map((_, i) => <col key={i} style={{ width: '40px' }} />)}</colgroup>
+                                        <tbody>
+                                            <tr><td colSpan="15" className="text-left pl-1 font-bold bg-slate-200 border border-slate-400 text-blue-900">INGRESOS</td></tr>
+                                            <tr><td className="text-left pl-1 font-medium border border-slate-400">Parenteral</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-medium border border-slate-400">Vía Oral</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-bold border border-slate-400 bg-blue-50 text-blue-800">TOTAL ING.</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400 bg-blue-50"><input type="text" className="font-bold text-blue-800"/></td>)}</tr>
+                                            
+                                            <tr><td colSpan="15" className="text-left pl-1 font-bold bg-slate-200 border border-slate-400 text-red-900 mt-2">ELIMINACIONES</td></tr>
+                                            <tr><td className="text-left pl-1 font-medium border border-slate-400">Orina</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-medium border border-slate-400">Drenajes</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-medium border border-slate-400">Otros</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400"><input type="text"/></td>)}</tr>
+                                            <tr><td className="text-left pl-1 font-bold border border-slate-400 bg-red-50 text-red-800">TOTAL ELIM.</td>{[...Array(14)].map((_,i)=><td key={i} className="border border-slate-400 bg-red-50"><input type="text" className="font-bold text-red-800"/></td>)}</tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </Card>
+                    )}
+
+                    {/* === PESTAÑA ESCALAS COMPLETAMENTE INTERACTIVA === */}
+                    {activeTab === "Escalas" && (
+                        <Card>
+                            <h3 className="font-bold text-xl text-blue-900 mb-6 border-b pb-2 flex items-center gap-2"><i className="fa-solid fa-ruler-combined"></i> Escalas de Valoración Clínica</h3>
+                            
+                            <div className="grid grid-cols-2 gap-6">
+                                {/* Glasgow */}
+                                <div className="border border-slate-200 p-5 rounded-xl bg-slate-50 shadow-sm hover:shadow-md transition">
+                                    <h4 className="font-black text-blue-800 mb-3 uppercase tracking-wider text-sm"><i className="fa-solid fa-brain mr-2"></i>Escala de Glasgow</h4>
+                                    <div className="space-y-3">
+                                        <SelectGroup label="Apertura Ocular (1-4)" options={["4 - Espontánea", "3 - A la orden", "2 - Al dolor", "1 - Ninguna"]} />
+                                        <SelectGroup label="Respuesta Verbal (1-5)" options={["5 - Orientado", "4 - Confuso", "3 - Palabras inapropiadas", "2 - Sonidos", "1 - Ninguna"]} />
+                                        <SelectGroup label="Respuesta Motora (1-6)" options={["6 - Obedece", "5 - Localiza el dolor", "4 - Retira al dolor", "3 - Flexión anormal", "2 - Extensión anormal", "1 - Ninguna"]} />
+                                        <div className="mt-4 pt-3 border-t text-right"><span className="text-xs text-slate-500 font-bold uppercase mr-2">Puntuación Total:</span><span className="text-xl font-black text-blue-600">15 / 15</span></div>
+                                    </div>
+                                </div>
+
+                                {/* EVA */}
+                                <div className="border border-slate-200 p-5 rounded-xl bg-slate-50 shadow-sm hover:shadow-md transition">
+                                    <h4 className="font-black text-orange-600 mb-3 uppercase tracking-wider text-sm"><i className="fa-solid fa-face-frown mr-2"></i>Escala Visual Analógica (EVA)</h4>
+                                    <div className="py-6">
+                                        <input 
+                                            type="range" min="0" max="10" 
+                                            value={evaScore} 
+                                            onChange={(e) => setEvaScore(e.target.value)} 
+                                            className="w-full accent-orange-500 h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer" 
+                                        />
+                                        <div className="flex justify-between text-xs font-bold text-slate-500 mt-3">
+                                            <span className="text-emerald-500">0 (Sin dolor)</span>
+                                            <span className="text-yellow-600">5 (Moderado)</span>
+                                            <span className="text-red-600">10 (Máximo)</span>
+                                        </div>
+                                    </div>
+                                    <div className="mt-2 text-center">
+                                        <span className={`inline-block px-6 py-3 border-2 rounded-xl font-black text-3xl shadow-sm transition-colors ${evaNumber < 4 ? 'text-emerald-500 border-emerald-400 bg-emerald-50' : evaNumber < 8 ? 'text-yellow-600 border-yellow-400 bg-yellow-50' : 'text-red-600 border-red-400 bg-red-50'}`}>
+                                            {evaNumber}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* MORSE INTERACTIVO */}
+                                <div className="border border-slate-200 p-5 rounded-xl bg-slate-50 shadow-sm hover:shadow-md transition row-span-2">
+                                    <h4 className="font-black text-emerald-700 mb-3 uppercase tracking-wider text-sm"><i className="fa-solid fa-person-falling mr-2"></i>Escala de Morse (Caídas)</h4>
+                                    <div className="space-y-3">
+                                        <SelectGroup label="1. Caídas previas" value={morseCaidas} onChange={(e) => setMorseCaidas(e.target.value)} options={[{label: "No (0)", value: 0}, {label: "Sí (25)", value: 25}]} />
+                                        <SelectGroup label="2. Comorbilidades" value={morseDiag} onChange={(e) => setMorseDiag(e.target.value)} options={[{label: "No (0)", value: 0}, {label: "Sí (15)", value: 15}]} />
+                                        <SelectGroup label="3. Ayuda para deambular" value={morseAyuda} onChange={(e) => setMorseAyuda(e.target.value)} options={[{label: "Ninguna / Reposo (0)", value: 0}, {label: "Muletas / Bastón (15)", value: 15}, {label: "Muebles (30)", value: 30}]} />
+                                        <SelectGroup label="4. Vía Intravenosa" value={morseVia} onChange={(e) => setMorseVia(e.target.value)} options={[{label: "No (0)", value: 0}, {label: "Sí (20)", value: 20}]} />
+                                        <SelectGroup label="5. Marcha / Deambulación" value={morseMarcha} onChange={(e) => setMorseMarcha(e.target.value)} options={[{label: "Normal / Inmóvil (0)", value: 0}, {label: "Débil (10)", value: 10}, {label: "Alterada (20)", value: 20}]} />
+                                        <SelectGroup label="6. Estado mental" value={morseConciencia} onChange={(e) => setMorseConciencia(e.target.value)} options={[{label: "Consciente de sus límites (0)", value: 0}, {label: "Olvida sus límites (15)", value: 15}]} />
+                                        
+                                        <div className="mt-6 pt-4 border-t flex justify-between items-center">
+                                            <div className="text-xs text-slate-500 font-bold uppercase">Puntuación:<br/><span className="text-lg font-black text-slate-800">{totalMorse} pts</span></div>
+                                            <span className={`text-sm font-black px-4 py-2 rounded-lg shadow-sm transition-colors ${morseColor}`}>
+                                                RIESGO {morseNivel}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* BRADEN INTERACTIVO COMPLETO */}
+                                <div className="border border-slate-200 p-5 rounded-xl bg-slate-50 shadow-sm hover:shadow-md transition row-span-2">
+                                    <h4 className="font-black text-purple-700 mb-3 uppercase tracking-wider text-sm"><i className="fa-solid fa-procedures mr-2"></i>Escala de Braden (Úlceras)</h4>
+                                    <div className="space-y-3">
+                                        <SelectGroup label="1. Percepción Sensorial" value={bradenSensorial} onChange={(e) => setBradenSensorial(e.target.value)} options={[{label: "Seleccione...", value: 0}, {label: "Completamente limitada (1)", value: 1}, {label: "Muy limitada (2)", value: 2}, {label: "Ligeramente limitada (3)", value: 3}, {label: "Sin limitaciones (4)", value: 4}]} />
+                                        <SelectGroup label="2. Exposición a la humedad" value={bradenHumedad} onChange={(e) => setBradenHumedad(e.target.value)} options={[{label: "Seleccione...", value: 0}, {label: "Constantemente húmeda (1)", value: 1}, {label: "A menudo húmeda (2)", value: 2}, {label: "Ocasionalmente húmeda (3)", value: 3}, {label: "Raramente húmeda (4)", value: 4}]} />
+                                        <SelectGroup label="3. Actividad" value={bradenActividad} onChange={(e) => setBradenActividad(e.target.value)} options={[{label: "Seleccione...", value: 0}, {label: "Encamado (1)", value: 1}, {label: "En silla (2)", value: 2}, {label: "Deambula ocasionalmente (3)", value: 3}, {label: "Deambula frecuentemente (4)", value: 4}]} />
+                                        <SelectGroup label="4. Movilidad" value={bradenMovilidad} onChange={(e) => setBradenMovilidad(e.target.value)} options={[{label: "Seleccione...", value: 0}, {label: "Completamente inmóvil (1)", value: 1}, {label: "Muy limitada (2)", value: 2}, {label: "Ligeramente limitada (3)", value: 3}, {label: "Sin limitaciones (4)", value: 4}]} />
+                                        <SelectGroup label="5. Nutrición" value={bradenNutricion} onChange={(e) => setBradenNutricion(e.target.value)} options={[{label: "Seleccione...", value: 0}, {label: "Muy pobre (1)", value: 1}, {label: "Probablemente inadecuada (2)", value: 2}, {label: "Adecuada (3)", value: 3}, {label: "Excelente (4)", value: 4}]} />
+                                        <SelectGroup label="6. Roce y peligro de lesiones" value={bradenFriccion} onChange={(e) => setBradenFriccion(e.target.value)} options={[{label: "Seleccione...", value: 0}, {label: "Problema (1)", value: 1}, {label: "Problema potencial (2)", value: 2}, {label: "No hay problema aparente (3)", value: 3}]} />
+                                        
+                                        <div className="mt-6 pt-4 border-t flex justify-between items-center">
+                                            <div className="text-xs text-slate-500 font-bold uppercase">Puntuación:<br/><span className="text-lg font-black text-slate-800">{totalBraden > 0 ? totalBraden : '--'} pts</span></div>
+                                            <span className={`text-sm font-black px-4 py-2 rounded-lg shadow-sm transition-colors ${bradenColor}`}>
+                                                {bradenNivel}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* MacDermot */}
+                                <div className="border border-slate-200 p-5 rounded-xl bg-slate-50 shadow-sm hover:shadow-md transition col-span-2">
+                                    <h4 className="font-black text-teal-700 mb-3 uppercase tracking-wider text-sm"><i className="fa-solid fa-clipboard-list mr-2"></i>Escala de MacDermot</h4>
+                                    <div className="flex items-end gap-4">
+                                        <InputGroup label="Valor de Índice" type="number" placeholder="Ingresar valor" value={macdermotInput} onChange={(e)=>setMacdermotInput(e.target.value)} className="flex-1" />
+                                        <button onClick={registrarMacDermot} className="bg-teal-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-teal-700 h-[38px] transition-colors">Registrar</button>
+                                    </div>
+                                    {macdermotGuardado && <p className="text-teal-600 text-xs font-bold mt-3 text-center bg-teal-50 py-2 rounded-lg border border-teal-200"><i className="fa-solid fa-check mr-1"></i> Guardado correctamente</p>}
+                                </div>
+                            </div>
+                        </Card>
+                    )}
+                </div>
+            );
+        };
+
+        // --- 4. GESTIÓN DE CAMAS Y CHECKLIST ---
+        const CamasView = () => {
+            const [areaSeleccionada, setAreaSeleccionada] = useState('Checklists de traslado');
+            const [camas, setCamas] = useState([
+                { id: 'C-01', area: 'Cardiología', ocupada: true, paciente: 'Juan Pérez' }, { id: 'C-02', area: 'Cardiología', ocupada: false, paciente: null }, { id: 'C-03', area: 'Cardiología', ocupada: true, paciente: 'Ana Gómez' }, { id: 'C-04', area: 'Cardiología', ocupada: false, paciente: null }, { id: 'C-05', area: 'Cardiología', ocupada: false, paciente: null }, { id: 'C-06', area: 'Cardiología', ocupada: false, paciente: null },
+                { id: 'M-10', area: 'Medicina Interna', ocupada: false, paciente: null }, { id: 'M-11', area: 'Medicina Interna', ocupada: true, paciente: 'Carlos Ruiz' }, { id: 'M-12', area: 'Medicina Interna', ocupada: true, paciente: 'Laura Soto' }, { id: 'M-13', area: 'Medicina Interna', ocupada: false, paciente: null }, { id: 'M-14', area: 'Medicina Interna', ocupada: false, paciente: null }, { id: 'M-15', area: 'Medicina Interna', ocupada: false, paciente: null }, { id: 'M-16', area: 'Medicina Interna', ocupada: false, paciente: null },
+                { id: 'P-01', area: 'Pediatría', ocupada: false, paciente: null }, { id: 'P-02', area: 'Pediatría', ocupada: true, paciente: 'Niño Andrés M.' }, { id: 'P-03', area: 'Pediatría', ocupada: false, paciente: null }, { id: 'P-04', area: 'Pediatría', ocupada: false, paciente: null }, { id: 'P-05', area: 'Pediatría', ocupada: false, paciente: null },
+                { id: 'Q-01', area: 'Quirófanos', ocupada: true, paciente: 'En cirugía' }, { id: 'Q-02', area: 'Quirófanos', ocupada: false, paciente: null }, { id: 'Q-03', area: 'Quirófanos', ocupada: false, paciente: null },
+                { id: 'U-01', area: 'UCI Adultos', ocupada: true, paciente: 'Paciente Crítico A' }, { id: 'U-02', area: 'UCI Adultos', ocupada: true, paciente: 'Paciente Crítico B' }, { id: 'U-03', area: 'UCI Adultos', ocupada: false, paciente: null }, { id: 'U-04', area: 'UCI Adultos', ocupada: false, paciente: null },
+                { id: 'E-01', area: 'Emergencia', ocupada: true, paciente: 'Triaje Naranja' }, { id: 'E-02', area: 'Emergencia', ocupada: true, paciente: 'Triaje Amarillo' }, { id: 'E-03', area: 'Emergencia', ocupada: false, paciente: null }, { id: 'E-04', area: 'Emergencia', ocupada: false, paciente: null }, { id: 'E-05', area: 'Emergencia', ocupada: false, paciente: null },
+            ]);
+            
+            const areasDisponibles = ['Checklists de traslado', 'Cardiología', 'Medicina Interna', 'Pediatría', 'Quirófanos', 'UCI Adultos', 'Emergencia'];
+            const toggleCama = (id) => setCamas(camas.map(c => c.id === id ? { ...c, ocupada: !c.ocupada, paciente: c.ocupada ? null : 'Paciente Asignado' } : c));
+
+            return (
+                <div className="space-y-6 flex flex-col h-full">
+                    <h2 className="text-2xl font-bold text-slate-800">Gestión de Camas y Traslados</h2>
+                    <div className="flex gap-6 items-start h-full">
+                        <Card className="w-64 flex-shrink-0 flex flex-col p-4 shadow-md bg-white">
+                            <h3 className="font-bold text-blue-900 mb-4 border-b pb-2"><i className="fa-solid fa-layer-group mr-2"></i>Categorías</h3>
+                            <div className="space-y-2">
+                                {areasDisponibles.map(area => {
+                                    const isChecklist = area === 'Checklists de traslado';
+                                    const libres = isChecklist ? null : camas.filter(c => c.area === area && !c.ocupada).length;
+                                    return (
+                                        <button key={area} onClick={() => setAreaSeleccionada(area)} className={`w-full flex justify-between items-center text-left px-4 py-3 rounded-lg text-sm font-bold transition-all ${areaSeleccionada === area ? 'bg-[#003399] text-white shadow-md' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'}`}>
+                                            <span>{isChecklist && <i className="fa-solid fa-file-signature mr-2 text-emerald-400"></i>}{area}</span>
+                                            {!isChecklist && <span className={`text-[10px] px-2 py-0.5 rounded-full ${areaSeleccionada === area ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}`}>{libres} libres</span>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </Card>
+                        
+                        <Card className="flex-1 bg-slate-50 shadow-inner overflow-y-auto" style={{ maxHeight: 'calc(100vh - 220px)' }}>
+                            {areaSeleccionada !== 'Checklists de traslado' ? (
+                                <div>
+                                    <h3 className="font-bold text-2xl text-blue-900 mb-6 border-b pb-4">{areaSeleccionada}</h3>
+                                    <div className="grid grid-cols-3 xl:grid-cols-4 gap-5">
+                                        {camas.filter(c => c.area === areaSeleccionada).map(cama => (
+                                            <div key={cama.id} onClick={() => toggleCama(cama.id)} className={`cursor-pointer transition-all hover:scale-105 border-2 rounded-xl p-4 bg-white ${cama.ocupada ? 'border-red-400' : 'border-emerald-400'}`}>
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <div>
+                                                        <h4 className="font-black text-xl text-slate-800">Cama {cama.id}</h4>
+                                                        {cama.ocupada ? <p className="text-xs text-slate-500 font-bold mt-1"><i className="fa-solid fa-user-injured mr-1"></i> {cama.paciente}</p> : <p className="text-xs text-emerald-600 font-bold mt-1">Lista para ingreso</p>}
+                                                    </div>
+                                                    <i className={`fa-solid fa-bed text-3xl ${cama.ocupada ? 'text-red-400' : 'text-emerald-400'}`}></i>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="max-w-4xl mx-auto bg-white p-8 border border-slate-300 shadow-md">
+                                    <div className="flex justify-between items-center border-b-2 border-slate-800 pb-4 mb-6">
+                                        <div>
+                                            <h2 className="text-2xl font-black text-slate-800">HOSPITAL SAN GABRIEL</h2>
+                                            <p className="text-sm font-bold text-slate-500">Ministerio de Salud Pública<br/>COORDINACIÓN DE CUIDADOS DE ENFERMERÍA</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-xs font-bold text-slate-500 mb-1">FORM-HSG-CCE-TSS-2023-053</p>
+                                            <h3 className="text-xl font-black bg-[#003399] text-white px-4 py-2 rounded">TÉCNICA SAER-SBAR</h3>
+                                        </div>
+                                    </div>
+                                    <div className="mb-6">
+                                        <h4 className="bg-slate-200 font-black text-slate-800 px-3 py-1 mb-3">SITUACIÓN / DATOS INFORMATIVOS</h4>
+                                        <div className="grid grid-cols-4 gap-3 text-sm">
+                                            <div className="col-span-2 border p-2"><label className="text-xs text-slate-500 font-bold">Nombre completo:</label><input type="text" className="w-full outline-none font-bold" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">HCL:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Edad:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="col-span-2 border p-2"><label className="text-xs text-slate-500 font-bold">Médico responsable:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Servicio envía:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Hora:</label><input type="time" className="w-full outline-none" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Servicio recibe:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Habitación:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Hora:</label><input type="time" className="w-full outline-none" /></div>
+                                            <div className="col-span-4 border p-2"><label className="text-xs text-slate-500 font-bold">Diagnóstico de ingreso:</label><input type="text" className="w-full outline-none" /></div>
+                                            <div className="col-span-4 border p-2"><label className="text-xs text-slate-500 font-bold text-red-600">Alergias conocidas:</label><input type="text" className="w-full outline-none text-red-600 font-bold" /></div>
+                                        </div>
+                                    </div>
+                                    <div className="mb-6">
+                                        <h4 className="bg-slate-200 font-black text-slate-800 px-3 py-1 mb-3">ANTECEDENTES</h4>
+                                        <div className="grid grid-cols-2 gap-3 text-sm">
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Comorbilidades:</label><textarea className="w-full outline-none resize-none" rows="2"></textarea></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Medicación habitual:</label><textarea className="w-full outline-none resize-none" rows="2"></textarea></div>
+                                        </div>
+                                    </div>
+                                    <div className="mb-6">
+                                        <h4 className="bg-slate-200 font-black text-slate-800 px-3 py-1 mb-3">EVALUACIÓN</h4>
+                                        <div className="border p-3 text-sm mb-3">
+                                            <p className="text-xs text-slate-500 font-bold mb-2">Signos vitales:</p>
+                                            <div className="flex gap-4 mb-2">
+                                                <span>FC: <input type="text" className="w-12 border-b outline-none text-center" /> lpm</span>
+                                                <span>T/A: <input type="text" className="w-16 border-b outline-none text-center" /> mmHg</span>
+                                                <span>FR: <input type="text" className="w-12 border-b outline-none text-center" /> rpm</span>
+                                                <span>T°: <input type="text" className="w-12 border-b outline-none text-center" /> °C</span>
+                                                <span>Sat.O2: <input type="text" className="w-12 border-b outline-none text-center" /> %</span>
+                                            </div>
+                                            <div className="flex gap-6 mt-3">
+                                                <span>Oxigenoterapia: <input type="radio" name="o2" /> Si <input type="radio" name="o2" className="ml-2" /> No</span>
+                                                <span>Cual: <input type="text" className="border-b outline-none w-40" /></span>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-5 gap-2 text-xs border p-3 mb-3 text-center">
+                                            <div><label className="block text-slate-500 font-bold">FCF</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">MF</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Act. Uterina</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">ROTS</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Glasgow</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Score mama</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Ramsay</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Braden</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Morse</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                            <div><label className="block text-slate-500 font-bold">Downton</label><input type="text" className="w-full border-b outline-none text-center" /></div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Medicamentos administrados:</label><textarea className="w-full outline-none resize-none" rows="2"></textarea></div>
+                                            <div className="border p-2"><label className="text-xs text-slate-500 font-bold">Cirugías y/o trat. terapéuticos:</label><textarea className="w-full outline-none resize-none" rows="2"></textarea></div>
+                                        </div>
+                                    </div>
+                                    <div className="mb-6">
+                                        <h4 className="bg-slate-200 font-black text-slate-800 px-3 py-1 mb-3">RECOMENDACIONES / PENDIENTES</h4>
+                                        <div className="border p-3 text-sm space-y-3">
+                                            <div className="flex gap-4"><label className="w-24 text-slate-500 font-bold">Catéteres:</label><input type="text" className="flex-1 border-b outline-none" /></div>
+                                            <div className="flex gap-4"><label className="w-24 text-slate-500 font-bold">Drenajes:</label><input type="text" className="flex-1 border-b outline-none" /></div>
+                                            <div className="mt-4 border-t pt-3">
+                                                <p className="text-xs text-slate-500 font-bold mb-2">Exámenes en las últimas 24 horas:</p>
+                                                <div className="flex items-center gap-4 mb-2"><span>Glicemia capilar: <input type="text" className="w-16 border-b outline-none text-center" /> mg/dl</span></div>
+                                                <div className="flex flex-wrap gap-4 mb-2 font-medium">{['BHO', 'QS', 'TPO', 'TTP', 'GSA', 'COPRO', 'Hemocultivo', 'Urocultivo'].map(ex => (<label key={ex}><input type="checkbox" className="mr-1"/> {ex}</label>))}</div>
+                                                <div className="flex gap-4 mb-3"><span>Otros Cuales:</span><input type="text" className="flex-1 border-b outline-none" /></div>
+                                                <div className="flex gap-6 mb-2 font-medium"><span className="text-slate-500 font-bold text-xs">Imágenes:</span><label><input type="checkbox" className="mr-1"/> RX</label><label><input type="checkbox" className="mr-1"/> TAC</label><label><input type="checkbox" className="mr-1"/> Ecografías</label></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-10 mt-12 text-center pt-8">
+                                        <div><div className="border-b border-slate-400 w-3/4 mx-auto mb-2"></div><p className="text-xs font-bold text-slate-600 uppercase">FIRMA Y SELLO DEL<br/>PROFESIONAL QUE ENTREGA</p></div>
+                                        <div><div className="border-b border-slate-400 w-3/4 mx-auto mb-2"></div><p className="text-xs font-bold text-slate-600 uppercase">FIRMA Y SELLO DEL<br/>PROFESIONAL QUE RECIBE</p></div>
+                                    </div>
+                                    <div className="mt-8 text-right text-[10px] text-slate-400 font-bold">FORM-HSG-CCE-TSS-2023-053</div>
+                                </div>
+                            )}
+                        </Card>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- APP PRINCIPAL ---
+        const App = () => {
+            const [isAuth, setIsAuth] = useState(false);
+            const [currentView, setCurrentView] = useState('historia'); 
+            const [paciente, setPaciente] = useState({ nombres: '', apellidos: '', dni: '', edad: '', sexo: '', motivo: '', fc: '', fr: '', temp: '', pa: '', sato2: '', dolor: '' });
+            const [triageCat, setTriageCat] = useState(null);
+            
+            const [imgError, setImgError] = useState(false);
+
+            if (!isAuth) return <LoginScreen onLogin={() => setIsAuth(true)} />;
+
+            const menuItems = [
+                { id: 'registro', icon: 'fa-clipboard-user', label: '1. Formulario 008' },
+                { id: 'triage', icon: 'fa-heart-pulse', label: '2. Triage' },
+                { id: 'historia', icon: 'fa-notes-medical', label: '3. Hospitalización' },
+                { id: 'camas', icon: 'fa-bed', label: '4. Gestión de Camas' }
+            ];
+
+            const renderView = () => {
+                switch(currentView) {
+                    case 'registro': return <RegistroView paciente={paciente} setPaciente={setPaciente} />;
+                    case 'triage': return <TriageView paciente={paciente} triageCat={triageCat} setTriageCat={setTriageCat} />;
+                    case 'historia': return <HospitalizacionView paciente={paciente} triageCat={triageCat} />;
+                    case 'camas': return <CamasView />;
+                    default: return <RegistroView paciente={paciente} setPaciente={setPaciente} />;
+                }
+            };
+
+            return (
+                <div className="flex h-screen overflow-hidden bg-slate-50 relative pb-10">
+                    <aside className="w-72 bg-[#001f5c] text-white flex flex-col shadow-2xl z-20">
+                        <div className="p-6 flex items-center gap-4 border-b border-white/10">
+                            
+                            {!imgError ? (
+                                <img src="logo.png.png.png" alt="SOS PLUS" onError={() => setImgError(true)} className="w-14 h-14 rounded-xl shadow-lg border-2 border-white/20 transform transition hover:scale-105 object-cover bg-white" />
+                            ) : (
+                                <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-blue-600 rounded-xl flex items-center justify-center text-2xl shadow-lg shadow-blue-900/50 text-white border border-blue-400/30">
+                                    <i className="fa-solid fa-house-medical-pulse drop-shadow-md"></i>
+                                </div>
+                            )}
+
+                            <div>
+                                <h1 className="font-black text-2xl leading-none tracking-wide text-white">SOS PLUS</h1>
+                                <p className="text-[9px] text-blue-300 font-bold uppercase tracking-widest mt-1">Hospital San Gabriel</p>
+                            </div>
+                        </div>
+                        <nav className="flex-1 py-6 px-4 space-y-2">
+                            {menuItems.map(item => (
+                                <button key={item.id} onClick={() => setCurrentView(item.id)} className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-sm font-bold transition-all ${currentView === item.id ? 'bg-[#e11d48] text-white shadow-md' : 'text-blue-200 hover:bg-white/10 hover:text-white'}`}>
+                                    <i className={`fa-solid ${item.icon} w-5 text-center text-lg`}></i> {item.label}
+                                </button>
+                            ))}
+                        </nav>
+                        <div className="p-5 border-t border-white/10 bg-black/20">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-[#e11d48] flex items-center justify-center text-white border-2 border-white/20 shadow-sm"><span className="font-bold text-sm">EB</span></div>
+                                <div className="flex-1 overflow-hidden">
+                                    <p className="text-sm font-bold text-white truncate">Evelyn Joc Ling Bailón Egas</p>
+                                    <p className="text-[11px] text-blue-300 font-medium">Licenciada en Enfermería</p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <main className="flex-1 flex flex-col h-full overflow-hidden relative">
+                        <header className="bg-white h-16 border-b border-slate-200 flex items-center justify-between px-8 shadow-sm z-10 shrink-0">
+                            <div className="text-sm font-bold text-slate-500 flex items-center gap-2">
+                                <span className="text-blue-800 font-black uppercase tracking-wide">{menuItems.find(m => m.id === currentView)?.label.substring(3) || ''}</span>
+                            </div>
+                            <button onClick={() => setIsAuth(false)} className="text-slate-400 hover:text-red-600 transition font-bold text-sm flex items-center gap-2">Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket"></i></button>
+                        </header>
+                        <div className="flex-1 overflow-y-auto p-8 h-full">
+                            <div className="max-w-7xl mx-auto pb-10">
+                                {renderView()}
+                            </div>
+                        </div>
+                    </main>
+                    
+                    <footer className="absolute bottom-0 left-0 w-full bg-[#001133] flex justify-center items-center py-2 z-50 border-t border-white/10">
+                        <p className="text-slate-400 text-[10px] tracking-widest uppercase font-bold text-center px-4">
+                            Este prototipo es académico. No reemplaza el juicio clínico del personal de salud y no debe utilizarse para atención real de pacientes.
+                        </p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
